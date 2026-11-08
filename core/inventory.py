@@ -36,6 +36,9 @@ def _python_assets() -> list[dict]:
         {"ecosystem": PYPI, "name": r["name"], "version": r["version"],
          "source": "pip", "kind": "python"}
         for r in rows if isinstance(r, dict) and r.get("name") and r.get("version")
+        # editable/local installs report 0.0.0; matching it invents findings
+        # against every advisory that ever named the package
+        and r["version"] not in ("0.0.0", "0.0.0.dev0")
     ]
 
 
