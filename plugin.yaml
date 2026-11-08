@@ -1,0 +1,20 @@
+# Panoptes: continuous, local vulnerability surveillance
+name: panoptes
+version: 0.1.0
+description: "Panoptes: inventory this machine's packages, containers and listening ports, match them against OSV, CISA KEV and EPSS, rank by real exposure, watch for deltas on a schedule, and plan a fix that proves itself."
+author: Takumixbt
+kind: standalone
+provides_tools:
+  - panoptes_scan
+  - panoptes_findings
+  - panoptes_delta
+  - panoptes_fix_plan
+capabilities:
+  provides_tools:
+    - panoptes_scan
+    - panoptes_findings
+    - panoptes_delta
+    - panoptes_fix_plan
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
