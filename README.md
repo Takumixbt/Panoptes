@@ -27,6 +27,39 @@ Named for Argus Panoptes, the hundred-eyed watchman.
   where the tool supports one, and an explicit re-scan as the only proof that it
   worked.
 
+## How a scan runs
+
+```
+collect()            pip, npm -g, dpkg, brew, docker images,
+                     listening TCP + owning process, OS, python
+   ↓
+query_osv(assets)    batches of 500 package@version → OSV, then hydrate
+                     up to 400 advisories for summaries and fixed versions
+   ↓
+enrich               CISA KEV set (cached 12 h) + EPSS probabilities
+   ↓
+triage               reachable | container | local, then
+                     priority = severity + KEV + EPSS + exposure,
+                     and the reason string for that number is stored
+   ↓
+save_scan()          one SQLite row per scan; assets and findings keyed
+                     by scan_id
+   ↓
+delta()              compares the two newest scans: new/removed packages,
+                     new/fixed findings
+```
+
+Everything lands in one file: `<plugin-data>/panoptes/panoptes.db`
+(`%LOCALAPPDATA%\hermes\plugin-data\panoptes\panoptes.db` on Windows), tables
+`scans`, `assets`, `findings`. That is what makes `panoptes_delta` and the fix
+plan possible across sessions — nothing lives in memory, and nothing runs unless
+you call a tool.
+
+Exposure is the honest weak point: `reachable` means a listening process's name
+matches the package name, not that the package is actually imported into that
+process. It over-reports a little and under-reports when a name differs; treat it
+as a strong hint, not proof.
+
 ## Install
 
 ```bash
